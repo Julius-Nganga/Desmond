@@ -1,0 +1,36 @@
+[
+  {
+    "id": "30528d07-bc2b-4ad4-891e-4694269835b7",
+    "title": "photo2",
+    "description": "vast African land",
+    "category": "landscape",
+    "tags": [
+      "nature"
+    ],
+    "originalPath": "/uploads/originals/30528d07-bc2b-4ad4-891e-4694269835b7.jpg",
+    "optimizedUrl": "/uploads/optimized/30528d07-bc2b-4ad4-891e-4694269835b7.webp",
+    "thumbnailUrl": "/uploads/optimized/30528d07-bc2b-4ad4-891e-4694269835b7_thumb.webp",
+    "originalFilename": "photo2.jpg",
+    "fileSize": 4395626,
+    "width": 4096,
+    "height": 2160,
+    "createdAt": "2026-09-20T19:40:38.776Z"
+  },
+  {
+    "id": "bd087ac6-f389-4679-b517-607ebbf3b3b8",
+    "title": "slide2",
+    "description": "loved by many ",
+    "category": "people",
+    "tags": [
+      "nostalgia"
+    ],
+    "originalPath": "/uploads/originals/bd087ac6-f389-4679-b517-607ebbf3b3b8.jpg",
+    "optimizedUrl": "/uploads/optimized/bd087ac6-f389-4679-b517-607ebbf3b3b8.webp",
+    "thumbnailUrl": "/uploads/optimized/bd087ac6-f389-4679-b517-607ebbf3b3b8_thumb.webp",
+    "originalFilename": "slide2.jpg",
+    "fileSize": 14607627,
+    "width": 5184,
+    "height": 3456,
+    "createdAt": "2026-09-20T19:43:48.326Z"
+  }
+]

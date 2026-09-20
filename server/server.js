@@ -1,66 +1,62 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
-const path = require('path');
 require('dotenv').config();
+const express = require('express');
+const path = require('path');
+const cors = require('cors');
+const fs = require('fs');
+
+const authRoutes = require('./routes/auth');
+const photoRoutes = require('./routes/photos');
+const messageRoutes = require('./routes/messages');
 
 const app = express();
+const PORT = process.env.PORT || 3000;
 
+// Ensure required directories exist
+const dirs = [
+  'uploads/originals',
+  'uploads/optimized',
+  'data'
+];
+dirs.forEach(dir => {
+  const fullPath = path.join(__dirname, dir);
+  if (!fs.existsSync(fullPath)) {
+    fs.mkdirSync(fullPath, { recursive: true });
+  }
+});
 
-// Serve static files from the 'images' directory
-app.use('/images', express.static(path.join(__dirname, '/images')));
+// Initialize data files if they don't exist
+const photosFile = path.join(__dirname, 'data/photos.json');
+const messagesFile = path.join(__dirname, 'data/messages.json');
 
-// Debug: Check if environment variables are loaded
-console.log('Environment variables check:');
-console.log('PORT:', process.env.PORT);
-console.log('MONGODB_URI:', process.env.MONGODB_URI ? 'Loaded' : 'NOT LOADED');
-console.log('JWT_SECRET:', process.env.JWT_SECRET ? 'Loaded' : 'NOT LOADED');
+if (!fs.existsSync(photosFile)) fs.writeFileSync(photosFile, '[]');
+if (!fs.existsSync(messagesFile)) fs.writeFileSync(messagesFile, '[]');
 
 // Middleware
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, '../public')));
+// Increase body limits to accommodate 50MB uploads (base64 if needed) 
+app.use(express.json({ limit: '55mb' }));
+app.use(express.urlencoded({ extended: true, limit: '55mb' }));
 
-// Database connection with better error handling
-if (!process.env.MONGODB_URI) {
-  console.error('❌ MONGODB_URI is not defined in environment variables');
-  console.error('Please check your .env file in the server directory');
-  process.exit(1);
-}
+// Serve static files
+app.use(express.static(path.join(__dirname, 'public')));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-mongoose.connect(process.env.MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => console.log('✅ Connected to MongoDB'))
-.catch(err => {
-  console.error('❌ MongoDB connection error:', err.message);
-  console.log('💡 Tips:');
-  console.log('1. Check if your MongoDB Atlas cluster is running');
-  console.log('2. Verify your connection string in .env file');
-  console.log('3. Make sure your IP is whitelisted in MongoDB Atlas');
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/photos', photoRoutes);
+app.use('/api/messages', messageRoutes);
+
+// Admin page route
+app.get('/admin.html', (req, res) => {
+  res.sendFile(path.join(__dirname, '/admin.html'));
 });
 
-// Routes
-app.use('/api/photos', require('./routes/photos'));
-app.use('/api/messages', require('./routes/messages'));
-app.use('/api/auth', require('./routes/auth'));
-
-// Serve admin dashboard
-app.get('/admin', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public', 'admin-dashboard.html'));
+// Serve index.html for root
+app.get('/index.html', (req, res) => {
+  res.sendFile(path.join(__dirname, '/index.html'));
 });
 
-// Serve frontend for all routes (SPA support)
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public', 'index.html'));
-});
-
-const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📱 Frontend: http://localhost:${PORT}`);
-  console.log(`🔧 Admin: http://localhost:${PORT}/admin`);
-  console.log(`🔌 API: http://localhost:${PORT}/api`);
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Max upload size: 50MB`);
 });

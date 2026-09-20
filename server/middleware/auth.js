@@ -1,19 +1,22 @@
 const jwt = require('jsonwebtoken');
 
-const auth = (req, res, next) => {
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
+
+function authenticateToken(req, res, next) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ message: 'Access denied. No token provided.' });
+  }
+
   try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
-    
-    if (!token) {
-      return res.status(401).json({ message: 'No token, authorization denied' });
-    }
-    
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded;
     next();
   } catch (error) {
-    res.status(401).json({ message: 'Token is not valid' });
+    return res.status(403).json({ message: 'Invalid or expired token.' });
   }
-};
+}
 
-module.exports = auth;
+module.exports = { authenticateToken, JWT_SECRET };

@@ -1,161 +1,71 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const { authenticateToken } = require('../middleware/auth');
+
 const router = express.Router();
-const Message = require('../models/Message');
-const nodemailer = require('nodemailer');
+const MESSAGES_FILE = path.join(__dirname, '../data/messages.json');
 
-// Create email transporter
-const transporter = nodemailer.createTransport({
-  service: process.env.EMAIL_SERVICE,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
-
-// Test email configuration on startup
-transporter.verify(function(error, success) {
-  if (error) {
-    console.log('❌ Email configuration error:', error);
-  } else {
-    console.log('✅ Email server is ready to send messages');
+function readMessages() {
+  try {
+    return JSON.parse(fs.readFileSync(MESSAGES_FILE, 'utf8'));
+  } catch {
+    return [];
   }
-});
+}
 
-// Send message and email notification
-router.post('/', async (req, res) => {
+function writeMessages(messages) {
+  fs.writeFileSync(MESSAGES_FILE, JSON.stringify(messages, null, 2));
+}
+
+// POST new contact message (public)
+router.post('/', (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
-    
-    // Validate required fields
-    if (!name || !email || !subject || !message) {
-      return res.status(400).json({ 
-        message: 'All fields are required' 
-      });
+
+    if (!name || !email || !message) {
+      return res.status(400).json({ message: 'Name, email, and message are required' });
     }
 
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ 
-        message: 'Please provide a valid email address' 
-      });
-    }
+    const newMessage = {
+      id: Date.now().toString(),
+      name,
+      email,
+      subject: subject || 'No Subject',
+      message,
+      read: false,
+      createdAt: new Date().toISOString()
+    };
 
-    // Save to database
-    const newMessage = new Message({
-      name: name.trim(),
-      email: email.trim(),
-      subject: subject.trim(),
-      message: message.trim()
-    });
-    
-    await newMessage.save();
-    
-    // Send email notification to Desmond
-    try {
-      const mailOptions = {
-        from: process.env.EMAIL_USER,
-        to: process.env.EMAIL_USER,
-        replyTo: email,
-        subject: `📸 Portfolio Message: ${subject}`,
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2 style="color: #333; border-bottom: 2px solid #000; padding-bottom: 10px;">
-              New Message from Portfolio
-            </h2>
-            <div style="background: #f9f9f9; padding: 20px; border-radius: 5px; margin: 20px 0;">
-              <p><strong style="color: #000;">Name:</strong> ${name}</p>
-              <p><strong style="color: #000;">Email:</strong> ${email}</p>
-              <p><strong style="color: #000;">Subject:</strong> ${subject}</p>
-              <p><strong style="color: #000;">Message:</strong></p>
-              <p style="background: white; padding: 15px; border-left: 4px solid #000; margin: 10px 0;">
-                ${message}
-              </p>
-            </div>
-            <div style="border-top: 1px solid #ddd; padding-top: 10px; color: #666; font-size: 12px;">
-              <p>This message was sent from your photography portfolio website.</p>
-              <p>Timestamp: ${new Date().toLocaleString()}</p>
-            </div>
-          </div>
-        `
-      };
-      
-      await transporter.sendMail(mailOptions);
-      console.log('✅ Email notification sent for message from:', email);
-    } catch (emailError) {
-      console.error('❌ Failed to send email notification:', emailError);
-      // Don't fail the request if email fails
-    }
-    
-    res.status(201).json({ 
-      message: 'Message sent successfully! Desmond will get back to you soon.',
-      id: newMessage._id 
-    });
+    const messages = readMessages();
+    messages.push(newMessage);
+    writeMessages(messages);
+
+    res.status(201).json({ message: 'Message sent successfully' });
   } catch (error) {
-    console.error('❌ Error sending message:', error);
-    res.status(500).json({ 
-      message: 'Error sending message. Please try again.' 
-    });
+    res.status(500).json({ message: 'Error sending message' });
   }
 });
 
-// Get all messages (protected)
-router.get('/', async (req, res) => {
+// GET all messages (admin only)
+router.get('/', authenticateToken, (req, res) => {
   try {
-    const messages = await Message.find().sort({ createdAt: -1 });
+    const messages = readMessages();
+    messages.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     res.json(messages);
   } catch (error) {
-    console.error('❌ Error fetching messages:', error);
     res.status(500).json({ message: 'Error fetching messages' });
   }
 });
 
-// Get single message
-router.get('/:id', async (req, res) => {
+// DELETE message (admin only)
+router.delete('/:id', authenticateToken, (req, res) => {
   try {
-    const message = await Message.findById(req.params.id);
-    if (!message) {
-      return res.status(404).json({ message: 'Message not found' });
-    }
-    res.json(message);
+    const messages = readMessages();
+    const filtered = messages.filter(m => m.id !== req.params.id);
+    writeMessages(filtered);
+    res.json({ message: 'Message deleted' });
   } catch (error) {
-    console.error('❌ Error fetching message:', error);
-    res.status(500).json({ message: 'Error fetching message' });
-  }
-});
-
-// Mark message as read (protected)
-router.patch('/:id/read', async (req, res) => {
-  try {
-    const message = await Message.findByIdAndUpdate(
-      req.params.id,
-      { read: true },
-      { new: true }
-    );
-    
-    if (!message) {
-      return res.status(404).json({ message: 'Message not found' });
-    }
-    
-    res.json(message);
-  } catch (error) {
-    console.error('❌ Error marking message as read:', error);
-    res.status(400).json({ message: 'Error updating message' });
-  }
-});
-
-// Delete message (protected)
-router.delete('/:id', async (req, res) => {
-  try {
-    const message = await Message.findByIdAndDelete(req.params.id);
-    
-    if (!message) {
-      return res.status(404).json({ message: 'Message not found' });
-    }
-    
-    res.json({ message: 'Message deleted successfully' });
-  } catch (error) {
-    console.error('❌ Error deleting message:', error);
     res.status(500).json({ message: 'Error deleting message' });
   }
 });

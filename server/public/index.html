@@ -535,6 +535,8 @@
             margin-bottom: 50px;
             flex-wrap: wrap;
             gap: 10px;
+            position: relative;
+            z-index: 2;
         }
 
         .filter-btn {
@@ -576,6 +578,8 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
             gap: 25px;
+            position: relative;
+            z-index: 2;
         }
 
         .gallery-item {
@@ -588,6 +592,7 @@
             opacity: 0;
             transition: var(--transition-slow);
             cursor: pointer;
+            background: var(--medium-gray);
         }
 
         .gallery-item.visible {
@@ -642,6 +647,7 @@
             font-size: 0.9rem;
             transform: translateY(20px);
             transition: var(--transition);
+            text-transform: capitalize;
         }
 
         .gallery-overlay i {
@@ -659,6 +665,42 @@
 
         .gallery-item:hover .gallery-overlay i {
             transform: scale(1);
+        }
+
+        /* Gallery Loading State */
+        .gallery-loading {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px;
+            color: var(--dark-gray);
+        }
+
+        .gallery-loading .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1.5s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .gallery-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--dark-gray);
+        }
+
+        .gallery-empty i {
+            font-size: 4rem;
+            color: var(--medium-gray);
+            margin-bottom: 20px;
         }
 
         /* Enhanced Contact Section */
@@ -955,110 +997,12 @@
             justify-content: center;
             border-radius: 50%;
             background: rgba(255, 107, 53, 0.8);
+            z-index: 10;
         }
 
         .close-modal:hover {
             background: var(--accent-color);
             transform: rotate(90deg);
-        }
-
-        /* Enhanced Login Page */
-        .login-container {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.95);
-            z-index: 1200;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            backdrop-filter: blur(10px);
-        }
-
-        .login-container.active {
-            display: flex;
-            opacity: 1;
-        }
-
-        .login-form {
-            background: var(--secondary-color);
-            padding: 50px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            width: 90%;
-            max-width: 450px;
-            transform: translateY(-60px) scale(0.9);
-            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            position: relative;
-        }
-
-        .login-container.active .login-form {
-            transform: translateY(0) scale(1);
-        }
-
-        .login-form h2 {
-            text-align: center;
-            margin-bottom: 40px;
-            color: var(--primary-color);
-            font-weight: 700;
-            font-size: 2rem;
-        }
-
-        .login-form .form-group {
-            margin-bottom: 25px;
-        }
-
-        .login-form .btn {
-            width: 100%;
-            margin-top: 20px;
-        }
-
-        .close-login {
-            position: absolute;
-            top: 25px;
-            right: 25px;
-            color: var(--dark-gray);
-            font-size: 35px;
-            cursor: pointer;
-            transition: var(--transition);
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-        }
-
-        .close-login:hover {
-            color: var(--accent-color);
-            background: var(--light-gray);
-            transform: rotate(90deg);
-        }
-
-        /* Enhanced Loading Spinner */
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 30px;
-        }
-
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid var(--accent-color);
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1.5s linear infinite;
-            margin: 0 auto 20px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
         }
 
         /* Floating Elements Animation */
@@ -1229,10 +1173,6 @@
             .gallery-grid {
                 grid-template-columns: 1fr;
             }
-            
-            .login-form {
-                padding: 30px 25px;
-            }
         }
     </style>
 </head>
@@ -1249,14 +1189,14 @@
     <header>
         <div class="container">
             <nav class="navbar">
-                <a href="#" class="logo">DESMOND Gitonyi</a>
+                <a href="#home" class="logo">DESMOND GITONYI</a>
                 <ul class="nav-links">
                     <li><a href="#home">Home</a></li>
                     <li><a href="#about">About</a></li>
                     <li><a href="#gallery">Gallery</a></li>
                     <li><a href="#contact">Contact</a></li>
                     <li><a href="blog.html">Blog</a></li>
-                    <li><a href="#" class="btn admin-btn" id="adminLoginBtn">Admin</a></li>
+                    <li><a href="admin.html" class="btn admin-btn">Admin</a></li>
                 </ul>
                 <div class="hamburger">
                     <i class="fas fa-bars"></i>
@@ -1267,65 +1207,20 @@
 
     <!-- Hero Slider Section -->
     <section class="hero-slider" id="home">
-        <div class="slides">
-            <!-- Slide 1 -->
-            <div class="slide active" style="background-image: url('/images/slide1.jpg')">
-                <div class="slide-content">
-                    <div class="container">
-                        <h1>Africa's vibrant landscape</h1>
-                        <p>Capturing and revealing stories that words cannot express.</p>
-                        <a href="#gallery" class="btn">View photos <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Slide 2 -->
-            <div class="slide" style="background-image: url('/images/slide2.jpg')">
-                <div class="slide-content">
-                    <div class="container">
-                        <h1>Legendary moments</h1>
-                        <p>Legends captured through the lens, shaping the lives of their people</p>
-                        <a href="#gallery" class="btn">Explore photos <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Slide 3 -->
-            <div class="slide" style="background-image: url('/images/slide3.jpg')">
-                <div class="slide-content">
-                    <div class="container">
-                        <h1>Beautiful scenery</h1>
-                        <p>Documenting the landscapes of nature.</p>
-                        <a href="#gallery" class="btn">View photos <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Slide 4 -->
-            <div class="slide" style="background-image: url('/images/slide4.jpg')">
-                <div class="slide-content">
-                    <div class="container">
-                        <h1> personality </h1>
-                        <p>A pause in life and a smile captured.</p>
-                        <a href="#gallery" class="btn">View photos <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </div>
-            </div>
+        <div class="slides" id="heroSlides">
+            <!-- Slides loaded dynamically from API -->
         </div>
         
         <!-- Slider Controls -->
-        <button class="slider-arrow prev">
+        <button class="slider-arrow prev" id="heroPrev">
             <i class="fas fa-chevron-left"></i>
         </button>
-        <button class="slider-arrow next">
+        <button class="slider-arrow next" id="heroNext">
             <i class="fas fa-chevron-right"></i>
         </button>
         
-        <div class="slider-controls">
-            <div class="slider-dot active" data-slide="0"></div>
-            <div class="slider-dot" data-slide="1"></div>
-            <div class="slider-dot" data-slide="2"></div>
-            <div class="slider-dot" data-slide="3"></div>
+        <div class="slider-controls" id="heroDots">
+            <!-- Dots loaded dynamically -->
         </div>
     </section>
 
@@ -1337,7 +1232,7 @@
             </div>
             <div class="about-content">
                 <div class="about-img">
-                    <img src="/images/Desmond.jpg" alt="Desmond Hinga">
+                    <img src="Desmond.jpg" alt="Desmond Hinga" onerror="this.src='https://source.unsplash.com/random/600x800/?photographer'">
                 </div>
                 <div class="about-text">
                     <h3>Hi, I'm Desmond Gitonyi</h3>
@@ -1376,81 +1271,16 @@
                 <button class="filter-btn active" data-filter="all">All</button>
                 <button class="filter-btn" data-filter="portrait">Portraits</button>
                 <button class="filter-btn" data-filter="landscape">Landscapes</button>
-                <button class="filter-btn" data-filter="people">people</button>
+                <button class="filter-btn" data-filter="people">People</button>
                 <button class="filter-btn" data-filter="abstract">Abstract</button>
+                <button class="filter-btn" data-filter="street">Street</button>
+                <button class="filter-btn" data-filter="urban">Urban</button>
+                <button class="filter-btn" data-filter="architecture">Architecture</button>
             </div>
-            <div class="gallery-grid">
-                <!-- Hardcoded Gallery Items with Enhanced Overlays -->
-                <div class="gallery-item portrait" data-category="portrait">
-                    <img src="/images/photo9.jpg" alt="Portrait of a thoughtful man">
-                    <div class="gallery-overlay">
-                        <i class="fas fa-search-plus"></i>
-                        <h4>Thoughtful Moments</h4>
-                        <p>Portrait Photography</p>
-                    </div>
-                </div>
-                
-                <div class="gallery-item landscape" data-category="landscape">
-                    <img src="/images/photo2.jpg" alt="Mountain landscape at dawn">
-                    <div class="gallery-overlay">
-                        <i class="fas fa-search-plus"></i>
-                        <h4>Mountain Dawn</h4>
-                        <p>Landscape Photography</p>
-                    </div>
-                </div>
-                
-                <div class="gallery-item people" data-category="people">
-                    <img src="/images/photo3.jpg" alt="Urban street photography">
-                    <div class="gallery-overlay">
-                        <i class="fas fa-search-plus"></i>
-                        <h4>Urban Rhythm</h4>
-                        <p>Street Photography</p>
-                    </div>
-                </div>
-                
-                <div class="gallery-item abstract" data-category="abstract">
-                    <img src="/images/photo4.jpg" alt="Abstract geometric patterns">
-                    <div class="gallery-overlay">
-                        <i class="fas fa-search-plus"></i>
-                        <h4>Geometric Harmony</h4>
-                        <p>Abstract Photography</p>
-                    </div>
-                </div>
-                
-                <div class="gallery-item portrait" data-category="portrait">
-                    <img src="/images/photo10.jpg" alt="Portrait of a smiling woman">
-                    <div class="gallery-overlay">
-                        <i class="fas fa-search-plus"></i>
-                        <h4>Joyful Expression</h4>
-                        <p>Portrait Photography</p>
-                    </div>
-                </div>
-                
-                <div class="gallery-item landscape" data-category="landscape">
-                    <img src="/images/slide3.jpg" alt="Forest landscape in mist">
-                    <div class="gallery-overlay">
-                        <i class="fas fa-search-plus"></i>
-                        <h4>Mystical Forest</h4>
-                        <p>Landscape Photography</p>
-                    </div>
-                </div>
-                
-                <div class="gallery-item people" data-category="people">
-                    <img src="/images/photo7.jpg" alt="City street at night">
-                    <div class="gallery-overlay">
-                        <i class="fas fa-search-plus"></i>
-                        <h4>Night Lights</h4>
-                        <p>People Photography</p>
-                    </div>
-                </div>
-                
-                <div class="gallery-item abstract" data-category="abstract">
-                    <img src="/images/photo8.jpg" alt="Abstract light patterns">
-                    <div class="gallery-overlay">
-                        <i class="fas fa-search-plus"></i>
-                        <h4>motivation to innovate</h4>
-                        <p>every caption captured</p>
-                    </div>
+            <div class="gallery-grid" id="galleryGrid">
+                <div class="gallery-loading">
+                    <div class="spinner"></div>
+                    <p>Loading gallery...</p>
                 </div>
             </div>
         </div>
@@ -1470,7 +1300,7 @@
                         </div>
                         <div class="contact-text">
                             <h3>Location</h3>
-                            <p>Nairobi, Kenya</p>
+                            <p> Darwin, Northern Territory, Australia</p>
                         </div>
                     </div>
                     <div class="contact-item">
@@ -1479,7 +1309,7 @@
                         </div>
                         <div class="contact-text">
                             <h3>Phone</h3>
-                            <p>+254 712 345 678</p>
+                            <p>+61462057305</p>
                         </div>
                     </div>
                     <div class="contact-item">
@@ -1488,14 +1318,14 @@
                         </div>
                         <div class="contact-text">
                             <h3>Email</h3>
-                            <p>desmondgitonyi@gmail.com</p>
+                            <p>business@desmondgitonyi.com</p>
                         </div>
                     </div>
                     <div class="social-links">
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-pinterest"></i></a>
+                        <a href="https://www.instagram.com/d_gitonyi/?hl=en"><i class="fab fa-instagram"></i></a>
+                        <a href="https://twitter.com/d_gitonyi"><i class="fab fa-twitter"></i></a>
+                        <a href="https://www.facebook.com/d.gitonyi"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.pinterest.com/d_gitonyi"><i class="fab fa-pinterest"></i></a>
                     </div>
                 </div>
                 <div class="contact-form">
@@ -1525,7 +1355,7 @@
             <div class="footer-content">
                 <div class="footer-col">
                     <h3>Desmond Gitonyi</h3>
-                    <p>A photography that captures the essence of moments, emotions, and stories. Creating visual poetry through the lens.</p>
+                    <p>photography that captures the essence of moments, emotions, and stories. Creating visual poetry through the lens.</p>
                 </div>
                 <div class="footer-col">
                     <h3>Quick Links</h3>
@@ -1533,6 +1363,7 @@
                         <li><a href="#home">Home</a></li>
                         <li><a href="#about">About</a></li>
                         <li><a href="#gallery">Gallery</a></li>
+                        <li><a href="blog.html">Blog</a></li>
                         <li><a href="#contact">Contact</a></li>
                     </ul>
                 </div>
@@ -1558,97 +1389,179 @@
         <img class="modal-content" id="modalImg">
     </div>
 
-    <!-- Login Page -->
-    <div class="login-container" id="loginContainer">
-        <span class="close-login">&times;</span>
-        <div class="login-form">
-            <h2>Admin Login</h2>
-            <form id="loginForm">
-                <div class="form-group">
-                    <input type="text" class="form-control" placeholder="Username" required>
-                </div>
-                <div class="form-group">
-                    <input type="password" class="form-control" placeholder="Password" required>
-                </div>
-                <button type="submit" class="btn">Login <i class="fas fa-sign-in-alt"></i></button>
-                <div class="loading" id="loginLoading">
-                    <div class="spinner"></div>
-                    <p>Logging in...</p>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const API_BASE = '/api';
 
-            // Enhanced Hero Slider Functionality
-            const slides = document.querySelectorAll('.slide');
-            const dots = document.querySelectorAll('.slider-dot');
-            const prevBtn = document.querySelector('.slider-arrow.prev');
-            const nextBtn = document.querySelector('.slider-arrow.next');
+            // ===== HERO SLIDER (dynamic from API) =====
+            let slides = [];
+            let dots = [];
             let currentSlide = 0;
             let slideInterval;
 
-            // Function to show a specific slide
-            function showSlide(index) {
-                slides.forEach(slide => slide.classList.remove('active'));
-                dots.forEach(dot => dot.classList.remove('active'));
-                
-                slides[index].classList.add('active');
-                dots[index].classList.add('active');
-                
-                currentSlide = index;
+            async function loadHeroSlider() {
+                const slidesContainer = document.getElementById('heroSlides');
+                const dotsContainer = document.getElementById('heroDots');
+
+                try {
+                    const res = await fetch(`${API_BASE}/photos?limit=5`);
+                    const data = await res.json();
+
+                    if (data.photos && data.photos.length > 0) {
+                        // Build slides
+                        slidesContainer.innerHTML = data.photos.map((photo, index) => `
+                            <div class="slide ${index === 0 ? 'active' : ''}" 
+                                 style="background-image: url('${photo.imageUrl}')">
+                                <div class="slide-content">
+                                    <div class="container">
+                                        <h1>${photo.title}</h1>
+                                        <p>${photo.description || 'Capturing moments that tell stories'}</p>
+                                        <a href="#gallery" class="btn">View photos <i class="fas fa-arrow-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+
+                        // Build dots
+                        dotsContainer.innerHTML = data.photos.map((_, index) => `
+                            <div class="slider-dot ${index === 0 ? 'active' : ''}" data-slide="${index}"></div>
+                        `).join('');
+                    } else {
+                        // Fallback hero slides if no photos uploaded yet
+                        slidesContainer.innerHTML = `
+                            <div class="slide active" style="background-image: url('https://source.unsplash.com/random/1920x1080/?africa,landscape')">
+                                <div class="slide-content">
+                                    <div class="container">
+                                        <h1>Africa's Vibrant Landscape</h1>
+                                        <p>Capturing and revealing stories that words cannot express.</p>
+                                        <a href="#gallery" class="btn">View photos <i class="fas fa-arrow-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slide" style="background-image: url('https://source.unsplash.com/random/1920x1080/?portrait,africa')">
+                                <div class="slide-content">
+                                    <div class="container">
+                                        <h1>Legendary Moments</h1>
+                                        <p>Legends captured through the lens, shaping the lives of their people</p>
+                                        <a href="#gallery" class="btn">Explore photos <i class="fas fa-arrow-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slide" style="background-image: url('https://source.unsplash.com/random/1920x1080/?nature,scenery')">
+                                <div class="slide-content">
+                                    <div class="container">
+                                        <h1>Beautiful Scenery</h1>
+                                        <p>Documenting the landscapes of nature.</p>
+                                        <a href="#gallery" class="btn">View photos <i class="fas fa-arrow-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        dotsContainer.innerHTML = `
+                            <div class="slider-dot active" data-slide="0"></div>
+                            <div class="slider-dot" data-slide="1"></div>
+                            <div class="slider-dot" data-slide="2"></div>
+                        `;
+                    }
+
+                    initSlider();
+                } catch (err) {
+                    console.error('Error loading hero slider:', err);
+                    // Fallback if API fails
+                    slidesContainer.innerHTML = `
+                        <div class="slide active" style="background-image: url('https://source.unsplash.com/random/1920x1080/?photography')">
+                            <div class="slide-content">
+                                <div class="container">
+                                    <h1>Desmond Hinga Photography</h1>
+                                    <p>Capturing moments that tell stories</p>
+                                    <a href="#gallery" class="btn">View Gallery <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    dotsContainer.innerHTML = '<div class="slider-dot active" data-slide="0"></div>';
+                    initSlider();
+                }
             }
 
-            function nextSlide() {
-                let nextIndex = (currentSlide + 1) % slides.length;
-                showSlide(nextIndex);
-            }
+            function initSlider() {
+                slides = document.querySelectorAll('.slide');
+                dots = document.querySelectorAll('.slider-dot');
+                const prevBtn = document.getElementById('heroPrev');
+                const nextBtn = document.getElementById('heroNext');
 
-            function prevSlide() {
-                let prevIndex = (currentSlide - 1 + slides.length) % slides.length;
-                showSlide(prevIndex);
-            }
+                if (slides.length <= 1) {
+                    // Hide controls if only one slide
+                    prevBtn.style.display = 'none';
+                    nextBtn.style.display = 'none';
+                    return;
+                }
 
-            function startSlider() {
-                slideInterval = setInterval(nextSlide, 6000);
-            }
+                prevBtn.style.display = 'flex';
+                nextBtn.style.display = 'flex';
 
-            function stopSlider() {
-                clearInterval(slideInterval);
-            }
+                function showSlide(index) {
+                    slides.forEach(slide => slide.classList.remove('active'));
+                    dots.forEach(dot => dot.classList.remove('active'));
+                    slides[index].classList.add('active');
+                    dots[index].classList.add('active');
+                    currentSlide = index;
+                }
 
-            // Event listeners for slider controls
-            nextBtn.addEventListener('click', function() {
-                stopSlider();
-                nextSlide();
-                startSlider();
-            });
+                function nextSlide() {
+                    showSlide((currentSlide + 1) % slides.length);
+                }
 
-            prevBtn.addEventListener('click', function() {
-                stopSlider();
-                prevSlide();
-                startSlider();
-            });
+                function prevSlide() {
+                    showSlide((currentSlide - 1 + slides.length) % slides.length);
+                }
 
-            dots.forEach((dot, index) => {
-                dot.addEventListener('click', function() {
+                function startSlider() {
                     stopSlider();
-                    showSlide(index);
+                    slideInterval = setInterval(nextSlide, 6000);
+                }
+
+                function stopSlider() {
+                    if (slideInterval) clearInterval(slideInterval);
+                }
+
+                // Remove existing listeners by cloning
+                const newPrev = prevBtn.cloneNode(true);
+                const newNext = nextBtn.cloneNode(true);
+                prevBtn.parentNode.replaceChild(newPrev, prevBtn);
+                nextBtn.parentNode.replaceChild(newNext, nextBtn);
+
+                newNext.addEventListener('click', () => {
+                    stopSlider();
+                    nextSlide();
                     startSlider();
                 });
-            });
 
-            startSlider();
+                newPrev.addEventListener('click', () => {
+                    stopSlider();
+                    prevSlide();
+                    startSlider();
+                });
 
-            // Pause slider on hover
-            const heroSlider = document.querySelector('.hero-slider');
-            heroSlider.addEventListener('mouseenter', stopSlider);
-            heroSlider.addEventListener('mouseleave', startSlider);
+                dots.forEach((dot, index) => {
+                    dot.addEventListener('click', () => {
+                        stopSlider();
+                        showSlide(index);
+                        startSlider();
+                    });
+                });
 
-            // Mobile Navigation Toggle
+                startSlider();
+
+                // Pause on hover
+                const heroSlider = document.querySelector('.hero-slider');
+                heroSlider.addEventListener('mouseenter', stopSlider);
+                heroSlider.addEventListener('mouseleave', startSlider);
+            }
+
+            loadHeroSlider();
+
+            // ===== MOBILE NAVIGATION =====
             const hamburger = document.querySelector('.hamburger');
             const navLinks = document.querySelector('.nav-links');
             
@@ -1658,7 +1571,6 @@
                     '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
             });
             
-            // Close mobile menu when clicking on a link
             document.querySelectorAll('.nav-links a').forEach(link => {
                 link.addEventListener('click', function() {
                     navLinks.classList.remove('active');
@@ -1666,7 +1578,7 @@
                 });
             });
             
-            // Header scroll effect
+            // ===== HEADER SCROLL EFFECT =====
             window.addEventListener('scroll', function() {
                 const header = document.querySelector('header');
                 if (window.scrollY > 100) {
@@ -1674,147 +1586,158 @@
                 } else {
                     header.classList.remove('scrolled');
                 }
-                
-                // Section animation on scroll
                 animateOnScroll();
             });
-            
-            // Gallery Filtering
-            const filterButtons = document.querySelectorAll('.filter-btn');
-            const galleryItems = document.querySelectorAll('.gallery-item');
-            
-            // Filter functionality
-            filterButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    // Remove active class from all buttons
-                    filterButtons.forEach(btn => btn.classList.remove('active'));
-                    // Add active class to clicked button
-                    this.classList.add('active');
-                    
-                    const filterValue = this.getAttribute('data-filter');
-                    
-                    // Show/hide gallery items based on filter
-                    galleryItems.forEach(item => {
-                        if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
-                            item.style.display = 'block';
-                            // Re-trigger animation
-                            setTimeout(() => {
-                                item.classList.add('visible');
-                            }, 50);
-                        } else {
-                            item.style.display = 'none';
-                        }
+
+            // ===== GALLERY (dynamic from API) =====
+            let allPhotos = [];
+            let galleryFilter = 'all';
+
+            async function loadGallery() {
+                const galleryGrid = document.getElementById('galleryGrid');
+
+                try {
+                    const res = await fetch(`${API_BASE}/photos?limit=200`);
+                    const data = await res.json();
+
+                    allPhotos = data.photos || [];
+
+                    if (allPhotos.length === 0) {
+                        galleryGrid.innerHTML = `
+                            <div class="gallery-empty">
+                                <i class="fas fa-images"></i>
+                                <h3>No photos yet</h3>
+                                <p>Photos will appear here once uploaded from the admin dashboard.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    renderGallery();
+                } catch (err) {
+                    console.error('Error loading gallery:', err);
+                    galleryGrid.innerHTML = `
+                        <div class="gallery-empty">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Unable to load gallery</h3>
+                            <p>Please refresh the page or try again later.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            function renderGallery() {
+                const galleryGrid = document.getElementById('galleryGrid');
+
+                const filtered = galleryFilter === 'all'
+                    ? allPhotos
+                    : allPhotos.filter(p => p.category === galleryFilter);
+
+                if (filtered.length === 0) {
+                    galleryGrid.innerHTML = `
+                        <div class="gallery-empty">
+                            <i class="fas fa-images"></i>
+                            <h3>No photos in this category</h3>
+                            <p>Try selecting a different category.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                galleryGrid.innerHTML = filtered.map((photo, index) => `
+                    <div class="gallery-item ${photo.category}" 
+                         data-category="${photo.category}" 
+                         data-id="${photo.id}"
+                         style="transition-delay: ${index * 0.05}s">
+                        <img src="${photo.thumbnailUrl}" alt="${photo.title}" loading="lazy">
+                        <div class="gallery-overlay">
+                            <i class="fas fa-search-plus"></i>
+                            <h4>${photo.title}</h4>
+                            <p>${photo.category} Photography</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Animate items in
+                requestAnimationFrame(() => {
+                    document.querySelectorAll('.gallery-item').forEach((item, i) => {
+                        setTimeout(() => item.classList.add('visible'), i * 80);
                     });
                 });
-            });
-            
-            // Initialize gallery animations
-            function initializeGallery() {
-                galleryItems.forEach((item, index) => {
-                    setTimeout(() => {
-                        item.classList.add('visible');
-                    }, index * 100);
-                });
-                
-                // Setup modal functionality
+
+                // Setup modal handlers
                 setupGalleryModal();
             }
-            
-            function setupGalleryModal() {
-                document.querySelectorAll('.gallery-item').forEach(item => {
-                    item.addEventListener('click', function() {
-                        const imgSrc = this.querySelector('img').src;
-                        const title = this.querySelector('h4').textContent;
-                        const description = this.querySelector('p').textContent;
-                        openModal(imgSrc, title, description);
-                    });
+
+            // Gallery filter buttons
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    galleryFilter = this.getAttribute('data-filter');
+                    renderGallery();
                 });
-            }
-            
-            // Enhanced Modal functionality
+            });
+
+            // ===== MODAL =====
             const modal = document.getElementById('imageModal');
             const modalImg = document.getElementById('modalImg');
             const closeModal = document.querySelector('.close-modal');
-            
-            function openModal(src, title, description) {
+
+            function openModal(src, alt) {
                 modal.style.display = 'block';
                 modalImg.src = src;
-                modalImg.alt = title;
-                setTimeout(() => {
-                    modal.classList.add('active');
-                }, 10);
+                modalImg.alt = alt || '';
+                requestAnimationFrame(() => modal.classList.add('active'));
+                document.body.style.overflow = 'hidden';
             }
-            
-            closeModal.addEventListener('click', function() {
+
+            function closeModalFn() {
                 modal.classList.remove('active');
                 setTimeout(() => {
                     modal.style.display = 'none';
+                    document.body.style.overflow = '';
                 }, 400);
+            }
+
+            closeModal.addEventListener('click', closeModalFn);
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closeModalFn();
             });
-            
-            window.addEventListener('click', function(event) {
-                if (event.target === modal) {
-                    modal.classList.remove('active');
-                    setTimeout(() => {
-                        modal.style.display = 'none';
-                    }, 400);
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.classList.contains('active')) {
+                    closeModalFn();
                 }
             });
-            
-            // Initialize the gallery
-            initializeGallery();
-            
-            // Login functionality
-            const adminLoginBtn = document.getElementById('adminLoginBtn');
-            const loginContainer = document.getElementById('loginContainer');
-            const closeLogin = document.querySelector('.close-login');
-            const loginForm = document.getElementById('loginForm');
-            const loginLoading = document.getElementById('loginLoading');
-            
-            adminLoginBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                loginContainer.classList.add('active');
-            });
-            
-            closeLogin.addEventListener('click', function() {
-                loginContainer.classList.remove('active');
-            });
-            
-            loginForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
-                
-                const username = this.querySelector('input[type="text"]').value;
-                const password = this.querySelector('input[type="password"]').value;
 
-                // Show loading
-                loginLoading.style.display = 'block';
-                
-                try {
-                    const response = await fetch(`${API_BASE}/auth/login`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ username, password })
+            function setupGalleryModal() {
+                document.querySelectorAll('.gallery-item').forEach(item => {
+                    item.addEventListener('click', async function() {
+                        const photoId = this.getAttribute('data-id');
+                        if (photoId) {
+                            try {
+                                const res = await fetch(`${API_BASE}/photos/${photoId}`);
+                                if (res.ok) {
+                                    const photo = await res.json();
+                                    openModal(photo.imageUrl, photo.title);
+                                    return;
+                                }
+                            } catch (err) {
+                                console.error('Error loading full photo:', err);
+                            }
+                        }
+                        // Fallback to thumbnail
+                        const img = this.querySelector('img');
+                        openModal(img.src, img.alt);
                     });
+                });
+            }
 
-                    const data = await response.json();
+            loadGallery();
 
-                    if (response.ok && data.token) {
-                        // Store token and redirect to admin dashboard
-                        localStorage.setItem('adminToken', data.token);
-                        window.location.href = '/admin';
-                    } else {
-                        alert('Login failed: ' + (data.message || 'Invalid credentials'));
-                    }
-                } catch (error) {
-                    alert('Login error: ' + error.message);
-                } finally {
-                    loginLoading.style.display = 'none';
-                }
-            });
-            
-            // Contact Form Submission
+            // ===== CONTACT FORM =====
             const contactForm = document.getElementById('contactForm');
             
             contactForm.addEventListener('submit', async function(e) {
@@ -1830,13 +1753,9 @@
                 try {
                     const response = await fetch(`${API_BASE}/messages`, {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(formData)
                     });
-                    
-                    const data = await response.json();
                     
                     if (response.ok) {
                         alert('Thank you for your message! Desmond will get back to you soon.');
@@ -1848,17 +1767,16 @@
                     alert('Sorry, there was an error sending your message. Please try again.');
                 }
             });
-            
-            // Smooth scrolling for anchor links
+
+            // ===== SMOOTH SCROLLING =====
             document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 anchor.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    
                     const targetId = this.getAttribute('href');
                     if (targetId === '#') return;
                     
                     const targetElement = document.querySelector(targetId);
                     if (targetElement) {
+                        e.preventDefault();
                         window.scrollTo({
                             top: targetElement.offsetTop - 80,
                             behavior: 'smooth'
@@ -1866,8 +1784,8 @@
                     }
                 });
             });
-            
-            // Animation on scroll function
+
+            // ===== SCROLL ANIMATIONS =====
             function animateOnScroll() {
                 const sections = document.querySelectorAll('.section');
                 const aboutImg = document.querySelector('.about-img');
@@ -1884,7 +1802,6 @@
                     }
                 });
                 
-                // About section elements
                 if (aboutImg && aboutText) {
                     const aboutSection = document.getElementById('about');
                     const aboutSectionTop = aboutSection.getBoundingClientRect().top;
@@ -1896,7 +1813,6 @@
                     }
                 }
                 
-                // Contact section elements
                 if (contactItems.length > 0 && contactForm) {
                     const contactSection = document.getElementById('contact');
                     const contactSectionTop = contactSection.getBoundingClientRect().top;
@@ -1915,28 +1831,26 @@
                     }
                 }
             }
-            
-            // Animated Counter for Stats
+
+            // ===== STATS COUNTER =====
             function animateCounter() {
                 const counters = document.querySelectorAll('.stat-number');
                 const speed = 200;
                 
                 counters.forEach(counter => {
                     const target = +counter.getAttribute('data-count');
-                    const count = +counter.innerText;
+                    const count = +counter.innerText.replace(/\D/g, '');
                     const increment = target / speed;
                     
                     if (count < target) {
                         counter.innerText = Math.ceil(count + increment);
-                        setTimeout(() => animateCounter(), 1);
+                        setTimeout(animateCounter, 20);
                     } else {
-                        counter.innerText = target;
-                    counter.innerHTML = target + '<span>+</span>';
+                        counter.innerText = target + '+';
                     }
                 });
             }
             
-            // Initialize counter when about section is visible
             const aboutSection = document.getElementById('about');
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
@@ -1945,13 +1859,11 @@
                         observer.unobserve(aboutSection);
                     }
                 });
-            });
+            }, { threshold: 0.3 });
             
-            if (aboutSection) {
-                observer.observe(aboutSection);
-            }
-            
-            // Initial call to check elements in view on page load
+            if (aboutSection) observer.observe(aboutSection);
+
+            // Initial check on load
             animateOnScroll();
         });
     </script>

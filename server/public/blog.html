@@ -226,68 +226,155 @@
             background-clip: text;
         }
 
-        /* Enhanced Blog Hero */
-        .blog-hero {
+        /* ===== Blog Hero Slider ===== */
+        .blog-hero-slider {
             height: 70vh;
-            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 100%), url('https://source.unsplash.com/random/1920x1080/?photography,blog') no-repeat center center/cover;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: var(--secondary-color);
-            margin-top: 0;
             position: relative;
             overflow: hidden;
+            margin-top: 80px;
         }
 
-        .blog-hero::before {
+        .blog-hero-slider .slides {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .blog-hero-slider .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transform: scale(1.1);
+            transition: all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .blog-hero-slider .slide.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .blog-hero-slider .slide::before {
             content: '';
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="1" stroke="%23FF6B35" stroke-opacity="0.1"/></svg>');
-            background-size: 50px 50px;
-            animation: float 20s infinite linear;
+            background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 100%);
+            z-index: 1;
         }
 
-        @keyframes float {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(-50px, -50px); }
-        }
-
-        .blog-hero-content {
+        .blog-hero-slider .slide-content {
             position: relative;
             z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100%;
+            color: var(--secondary-color);
             opacity: 0;
-            transform: translateY(50px) scale(0.9);
-            animation: fadeInUp 1s ease 0.5s forwards;
+            transform: translateY(50px);
+            transition: all 1s ease 0.5s;
         }
 
-        @keyframes fadeInUp {
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+        .blog-hero-slider .slide.active .slide-content {
+            opacity: 1;
+            transform: translateY(0);
         }
 
-        .blog-hero-content h1 {
-            font-size: 4rem;
-            margin-bottom: 25px;
+        .blog-hero-slider .slide-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
             letter-spacing: 3px;
             text-transform: uppercase;
             font-weight: 700;
             text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
         }
 
-        .blog-hero-content p {
-            font-size: 1.3rem;
-            max-width: 600px;
-            margin: 0 auto 40px;
+        .blog-hero-slider .slide-content p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
             color: rgba(255, 255, 255, 0.9);
             line-height: 1.8;
         }
+
+        .blog-hero-slider .slider-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 3;
+        }
+
+        .blog-hero-slider .slider-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.4);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-hero-slider .slider-dot::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gradient);
+            transition: var(--transition);
+        }
+
+        .blog-hero-slider .slider-dot.active {
+            transform: scale(1.3);
+        }
+
+        .blog-hero-slider .slider-dot.active::before {
+            left: 0;
+        }
+
+        .blog-hero-slider .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--secondary-color);
+            width: 55px;
+            height: 55px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            z-index: 3;
+            backdrop-filter: blur(10px);
+        }
+
+        .blog-hero-slider .slider-arrow:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .blog-hero-slider .slider-arrow.prev { left: 30px; }
+        .blog-hero-slider .slider-arrow.next { right: 30px; }
 
         /* Enhanced Blog Posts Section */
         .blog-section {
@@ -383,6 +470,7 @@
             opacity: 0;
             transform: translateY(50px) scale(0.95);
             position: relative;
+            cursor: pointer;
         }
 
         .blog-post.visible {
@@ -399,6 +487,7 @@
             height: 280px;
             overflow: hidden;
             position: relative;
+            background: var(--medium-gray);
         }
 
         .post-image img {
@@ -450,6 +539,10 @@
             margin-bottom: 25px;
             line-height: 1.7;
             font-size: 1.05rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .post-meta {
@@ -520,6 +613,12 @@
             transform: translateY(0);
         }
 
+        .no-posts i {
+            font-size: 4rem;
+            color: var(--medium-gray);
+            margin-bottom: 20px;
+        }
+
         .no-posts h3 {
             font-size: 1.8rem;
             margin-bottom: 15px;
@@ -535,6 +634,73 @@
         .load-more {
             text-align: center;
             margin-top: 60px;
+        }
+
+        /* Photo Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 1100;
+            overflow: auto;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+        }
+
+        .modal-content {
+            position: relative;
+            margin: auto;
+            display: block;
+            width: 90%;
+            max-width: 900px;
+            margin-top: 50px;
+            transform: scale(0.7) rotate(5deg);
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1) rotate(0);
+        }
+
+        .modal-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: white;
+            font-size: 45px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 107, 53, 0.8);
+            z-index: 10;
+        }
+
+        .close-modal:hover {
+            background: var(--accent-color);
+            transform: rotate(90deg);
         }
 
         /* Enhanced Footer - Matching Portfolio */
@@ -667,103 +833,6 @@
             color: rgba(255, 255, 255, 0.6);
         }
 
-        /* Enhanced Login Modal */
-        .login-container {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.95);
-            z-index: 1200;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            backdrop-filter: blur(10px);
-        }
-
-        .login-container.active {
-            display: flex;
-            opacity: 1;
-        }
-
-        .login-form {
-            background: var(--secondary-color);
-            padding: 50px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            width: 90%;
-            max-width: 450px;
-            transform: translateY(-60px) scale(0.9);
-            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            position: relative;
-        }
-
-        .login-container.active .login-form {
-            transform: translateY(0) scale(1);
-        }
-
-        .login-form h2 {
-            text-align: center;
-            margin-bottom: 40px;
-            color: var(--primary-color);
-            font-weight: 700;
-            font-size: 2rem;
-        }
-
-        .form-group {
-            margin-bottom: 25px;
-            position: relative;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 16px 20px;
-            border: 2px solid transparent;
-            border-radius: 12px;
-            font-family: inherit;
-            font-size: 1rem;
-            transition: var(--transition);
-            background: var(--light-gray);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-        }
-
-        .form-control:focus {
-            border-color: var(--accent-color);
-            outline: none;
-            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.2);
-            transform: translateY(-2px);
-        }
-
-        .login-form .btn {
-            width: 100%;
-            margin-top: 20px;
-        }
-
-        .close-login {
-            position: absolute;
-            top: 25px;
-            right: 25px;
-            color: var(--dark-gray);
-            font-size: 35px;
-            cursor: pointer;
-            transition: var(--transition);
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-        }
-
-        .close-login:hover {
-            color: var(--accent-color);
-            background: var(--light-gray);
-            transform: rotate(90deg);
-        }
-
         /* Floating Elements Animation */
         .floating-elements {
             position: fixed;
@@ -794,8 +863,8 @@
                 grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
             }
             
-            .blog-hero-content h1 {
-                font-size: 3.5rem;
+            .blog-hero-slider .slide-content h1 {
+                font-size: 3rem;
             }
         }
 
@@ -815,8 +884,8 @@
                 margin-bottom: 40px;
             }
 
-            .blog-hero-content h1 {
-                font-size: 3rem;
+            .blog-hero-slider .slide-content h1 {
+                font-size: 2.5rem;
             }
 
             .section-title h2 {
@@ -862,12 +931,16 @@
                 display: block;
             }
             
-            .blog-hero-content h1 {
-                font-size: 2.5rem;
+            .blog-hero-slider {
+                height: 55vh;
+            }
+
+            .blog-hero-slider .slide-content h1 {
+                font-size: 2rem;
             }
             
-            .blog-hero-content p {
-                font-size: 1.1rem;
+            .blog-hero-slider .slide-content p {
+                font-size: 1rem;
             }
             
             .section-title h2 {
@@ -887,15 +960,24 @@
                 padding: 10px 20px;
                 font-size: 0.9rem;
             }
+
+            .blog-hero-slider .slider-arrow {
+                width: 45px;
+                height: 45px;
+                font-size: 1rem;
+            }
+
+            .blog-hero-slider .slider-arrow.prev { left: 15px; }
+            .blog-hero-slider .slider-arrow.next { right: 15px; }
         }
 
         @media (max-width: 576px) {
-            .blog-hero-content h1 {
-                font-size: 2rem;
+            .blog-hero-slider .slide-content h1 {
+                font-size: 1.6rem;
             }
             
-            .blog-hero-content p {
-                font-size: 1rem;
+            .blog-hero-slider .slide-content p {
+                font-size: 0.95rem;
             }
             
             .blog-section {
@@ -913,10 +995,6 @@
             
             .blog-posts {
                 grid-template-columns: 1fr;
-            }
-            
-            .login-form {
-                padding: 30px 25px;
             }
 
             .post-content {
@@ -945,7 +1023,7 @@
                     <li><a href="index.html#gallery">Gallery</a></li>
                     <li><a href="blog.html" class="active">Blog</a></li>
                     <li><a href="index.html#contact">Contact</a></li>
-                    <li><a href="#" class="btn admin-btn" id="adminLoginBtn">Admin</a></li>
+                    <li><a href="admin.html" class="btn admin-btn">Admin</a></li>
                 </ul>
                 <div class="hamburger">
                     <i class="fas fa-bars"></i>
@@ -954,13 +1032,19 @@
         </div>
     </header>
 
-    <!-- Blog Hero -->
-    <section class="blog-hero">
-        <div class="container">
-            <div class="blog-hero-content">
-                <h1>Photo Blog</h1>
-                <p>Stories behind the lens - Capturing moments and sharing the narratives that shape our visual journey through life's most beautiful scenes.</p>
-            </div>
+    <!-- Blog Hero Slider -->
+    <section class="blog-hero-slider">
+        <div class="slides" id="blogSlides">
+            <!-- Slides loaded dynamically -->
+        </div>
+        <button class="slider-arrow prev" id="blogPrev">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="slider-arrow next" id="blogNext">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        <div class="slider-controls" id="blogDots">
+            <!-- Dots loaded dynamically -->
         </div>
     </section>
 
@@ -994,7 +1078,8 @@
             </div>
 
             <!-- No Posts Message -->
-            <div class="no-posts" id="noPosts">
+            <div class="no-posts" id="noPosts" style="display:none;">
+                <i class="fas fa-book-open"></i>
                 <h3>No stories found</h3>
                 <p>Check back later for new inspiring posts!</p>
             </div>
@@ -1014,7 +1099,7 @@
             <div class="footer-content">
                 <div class="footer-col">
                     <h3>Desmond Hinga</h3>
-                    <p>Specializing in black and white photography that captures the essence of moments, emotions, and stories. Creating visual poetry through the lens.</p>
+                    <p>Specializing in photography that captures the essence of moments, emotions, and stories. Creating visual poetry through the lens.</p>
                 </div>
                 <div class="footer-col">
                     <h3>Quick Links</h3>
@@ -1029,10 +1114,10 @@
                 <div class="footer-col">
                     <h3>Connect</h3>
                     <div class="social-links">
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-pinterest"></i></a>
+                        <a href="https://www.instagram.com/d_gitonyi/?hl=en"><i class="fab fa-instagram"></i></a>
+                        <a href="https://twitter.com/d_gitonyi"><i class="fab fa-twitter"></i></a>
+                        <a href="https://www.facebook.com/d.gitonyi"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.pinterest.com/d_gitonyi"><i class="fab fa-pinterest"></i></a>
                     </div>
                 </div>
             </div>
@@ -1042,21 +1127,10 @@
         </div>
     </footer>
 
-    <!-- Login Modal -->
-    <div class="login-container" id="loginContainer">
-        <span class="close-login">&times;</span>
-        <div class="login-form">
-            <h2>Admin Login</h2>
-            <form id="loginForm">
-                <div class="form-group">
-                    <input type="text" class="form-control" placeholder="Username" required>
-                </div>
-                <div class="form-group">
-                    <input type="password" class="form-control" placeholder="Password" required>
-                </div>
-                <button type="submit" class="btn">Login <i class="fas fa-sign-in-alt"></i></button>
-            </form>
-        </div>
+    <!-- Image Modal -->
+    <div class="modal" id="imageModal">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" id="modalImg">
     </div>
 
     <script>
@@ -1066,8 +1140,9 @@
             let currentCategory = 'all';
             let isLoading = false;
             let hasMore = true;
+            const LIMIT = 6;
 
-            // Mobile Navigation Toggle
+            // ===== MOBILE NAV =====
             const hamburger = document.querySelector('.hamburger');
             const navLinks = document.querySelector('.nav-links');
             
@@ -1077,7 +1152,6 @@
                     '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
             });
             
-            // Close mobile menu when clicking on a link
             document.querySelectorAll('.nav-links a').forEach(link => {
                 link.addEventListener('click', function() {
                     navLinks.classList.remove('active');
@@ -1085,7 +1159,7 @@
                 });
             });
             
-            // Header scroll effect
+            // ===== HEADER SCROLL =====
             window.addEventListener('scroll', function() {
                 const header = document.querySelector('header');
                 if (window.scrollY > 100) {
@@ -1095,31 +1169,160 @@
                 }
             });
 
-            // Load initial blog posts
+            // ===== BLOG HERO SLIDER (dynamic from API) =====
+            let blogSlides = [];
+            let blogDots = [];
+            let currentBlogSlide = 0;
+            let blogInterval;
+
+            async function loadBlogHero() {
+                const slidesContainer = document.getElementById('blogSlides');
+                const dotsContainer = document.getElementById('blogDots');
+
+                try {
+                    const res = await fetch(`${API_BASE}/photos?limit=5`);
+                    const data = await res.json();
+
+                    if (data.photos && data.photos.length > 0) {
+                        slidesContainer.innerHTML = data.photos.map((photo, index) => `
+                            <div class="slide ${index === 0 ? 'active' : ''}" 
+                                 style="background-image: url('${photo.imageUrl}')">
+                                <div class="slide-content">
+                                    <div class="container">
+                                        <h1>${photo.title}</h1>
+                                        <p>${photo.description || 'Stories behind the lens'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+
+                        dotsContainer.innerHTML = data.photos.map((_, index) => `
+                            <div class="slider-dot ${index === 0 ? 'active' : ''}" data-slide="${index}"></div>
+                        `).join('');
+                    } else {
+                        // Fallback
+                        slidesContainer.innerHTML = `
+                            <div class="slide active" style="background-image: url('https://source.unsplash.com/random/1920x1080/?photography,blog')">
+                                <div class="slide-content">
+                                    <div class="container">
+                                        <h1>Photo Blog</h1>
+                                        <p>Stories behind the lens - Capturing moments and sharing the narratives that shape our visual journey.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        dotsContainer.innerHTML = '<div class="slider-dot active" data-slide="0"></div>';
+                    }
+
+                    initBlogSlider();
+                } catch (err) {
+                    console.error('Error loading blog hero:', err);
+                    slidesContainer.innerHTML = `
+                        <div class="slide active" style="background-image: url('https://source.unsplash.com/random/1920x1080/?photography,blog')">
+                            <div class="slide-content">
+                                <div class="container">
+                                    <h1>Photo Blog</h1>
+                                    <p>Stories behind the lens</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    dotsContainer.innerHTML = '<div class="slider-dot active" data-slide="0"></div>';
+                    initBlogSlider();
+                }
+            }
+
+            function initBlogSlider() {
+                blogSlides = document.querySelectorAll('#blogSlides .slide');
+                blogDots = document.querySelectorAll('#blogDots .slider-dot');
+                const prevBtn = document.getElementById('blogPrev');
+                const nextBtn = document.getElementById('blogNext');
+
+                if (blogSlides.length <= 1) {
+                    prevBtn.style.display = 'none';
+                    nextBtn.style.display = 'none';
+                    return;
+                }
+
+                function showSlide(index) {
+                    blogSlides.forEach(s => s.classList.remove('active'));
+                    blogDots.forEach(d => d.classList.remove('active'));
+                    blogSlides[index].classList.add('active');
+                    blogDots[index].classList.add('active');
+                    currentBlogSlide = index;
+                }
+
+                function nextSlide() {
+                    showSlide((currentBlogSlide + 1) % blogSlides.length);
+                }
+
+                function prevSlide() {
+                    showSlide((currentBlogSlide - 1 + blogSlides.length) % blogSlides.length);
+                }
+
+                function startSlider() {
+                    stopSlider();
+                    blogInterval = setInterval(nextSlide, 5500);
+                }
+
+                function stopSlider() {
+                    if (blogInterval) clearInterval(blogInterval);
+                }
+
+                // Clone to remove old listeners
+                const newPrev = prevBtn.cloneNode(true);
+                const newNext = nextBtn.cloneNode(true);
+                prevBtn.parentNode.replaceChild(newPrev, prevBtn);
+                nextBtn.parentNode.replaceChild(newNext, nextBtn);
+
+                newNext.addEventListener('click', () => {
+                    stopSlider();
+                    nextSlide();
+                    startSlider();
+                });
+
+                newPrev.addEventListener('click', () => {
+                    stopSlider();
+                    prevSlide();
+                    startSlider();
+                });
+
+                blogDots.forEach((dot, index) => {
+                    dot.addEventListener('click', () => {
+                        stopSlider();
+                        showSlide(index);
+                        startSlider();
+                    });
+                });
+
+                startSlider();
+
+                const heroEl = document.querySelector('.blog-hero-slider');
+                heroEl.addEventListener('mouseenter', stopSlider);
+                heroEl.addEventListener('mouseleave', startSlider);
+            }
+
+            loadBlogHero();
+
+            // ===== BLOG POSTS (dynamic from API) =====
             loadBlogPosts();
 
-            // Filter functionality
             document.querySelectorAll('.filter-btn').forEach(button => {
                 button.addEventListener('click', function() {
-                    // Update active button
-                    document.querySelectorAll('.filter-btn').forEach(btn => {
-                        btn.classList.remove('active');
-                    });
+                    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
                     this.classList.add('active');
 
-                    // Reset and load new category
                     currentCategory = this.getAttribute('data-category');
                     currentPage = 1;
                     hasMore = true;
                     document.getElementById('blogPosts').innerHTML = '';
                     document.getElementById('loadMoreBtn').style.display = 'none';
-                    document.getElementById('noPosts').classList.remove('visible');
+                    document.getElementById('noPosts').style.display = 'none';
                     
                     loadBlogPosts();
                 });
             });
 
-            // Load more functionality
             document.getElementById('loadMoreBtn').addEventListener('click', function() {
                 if (!isLoading && hasMore) {
                     currentPage++;
@@ -1129,16 +1332,15 @@
 
             async function loadBlogPosts(append = false) {
                 if (isLoading) return;
-                
                 isLoading = true;
                 
                 if (!append) {
                     document.getElementById('loadingState').style.display = 'block';
-                    document.getElementById('noPosts').classList.remove('visible');
+                    document.getElementById('noPosts').style.display = 'none';
                 }
 
                 try {
-                    let url = `${API_BASE}/photos?page=${currentPage}&limit=6`;
+                    let url = `${API_BASE}/photos?page=${currentPage}&limit=${LIMIT}`;
                     if (currentCategory !== 'all') {
                         url += `&category=${currentCategory}`;
                     }
@@ -1154,18 +1356,18 @@
                     if (data.photos && data.photos.length > 0) {
                         displayBlogPosts(data.photos, append);
                         
-                        // Show/hide load more button
-                        if (data.photos.length < 6 || currentPage >= data.totalPages) {
+                        if (data.photos.length < LIMIT || currentPage >= data.totalPages) {
                             hasMore = false;
                             document.getElementById('loadMoreBtn').style.display = 'none';
                         } else {
-                            document.getElementById('loadMoreBtn').style.display = 'block';
+                            document.getElementById('loadMoreBtn').style.display = 'inline-flex';
                         }
                         
-                        document.getElementById('noPosts').classList.remove('visible');
+                        document.getElementById('noPosts').style.display = 'none';
                     } else {
                         if (!append) {
-                            document.getElementById('noPosts').classList.add('visible');
+                            document.getElementById('noPosts').style.display = 'block';
+                            setTimeout(() => document.getElementById('noPosts').classList.add('visible'), 50);
                             document.getElementById('blogPosts').innerHTML = '';
                         }
                         document.getElementById('loadMoreBtn').style.display = 'none';
@@ -1174,11 +1376,10 @@
                 } catch (error) {
                     console.error('Error loading blog posts:', error);
                     if (!append) {
-                        document.getElementById('noPosts').classList.add('visible');
-                        document.getElementById('noPosts').innerHTML = `
-                            <h3>Error loading stories</h3>
-                            <p>Please try refreshing the page.</p>
-                        `;
+                        document.getElementById('noPosts').style.display = 'block';
+                        document.getElementById('noPosts').querySelector('h3').textContent = 'Error loading stories';
+                        document.getElementById('noPosts').querySelector('p').textContent = 'Please try refreshing the page.';
+                        setTimeout(() => document.getElementById('noPosts').classList.add('visible'), 50);
                     }
                 } finally {
                     isLoading = false;
@@ -1196,6 +1397,8 @@
                 photos.forEach((photo, index) => {
                     const blogPost = document.createElement('div');
                     blogPost.className = 'blog-post';
+                    blogPost.setAttribute('data-id', photo.id);
+                    blogPost.setAttribute('data-image', photo.imageUrl);
                     
                     const postDate = new Date(photo.createdAt);
                     const formattedDate = postDate.toLocaleDateString('en-US', {
@@ -1211,7 +1414,7 @@
                         </div>
                         <div class="post-content">
                             <h3>${photo.title}</h3>
-                            <p>${photo.description}</p>
+                            <p>${photo.description || 'A captured moment from the lens.'}</p>
                             <div class="post-meta">
                                 <span class="post-category">${photo.category}</span>
                                 <span class="post-tags">${photo.tags && photo.tags.length > 0 ? photo.tags.slice(0, 2).join(', ') : 'Photography'}</span>
@@ -1219,89 +1422,51 @@
                         </div>
                     `;
                     
+                    // Click to open modal
+                    blogPost.addEventListener('click', function() {
+                        openModal(photo.imageUrl, photo.title);
+                    });
+
                     blogPostsContainer.appendChild(blogPost);
                     
-                    // Add animation with delay
                     setTimeout(() => {
                         blogPost.classList.add('visible');
-                    }, index * 100);
-                });
-
-                // Animate posts on scroll
-                animateBlogPosts();
-            }
-
-            // Animation on scroll function for blog posts
-            function animateBlogPosts() {
-                const blogPosts = document.querySelectorAll('.blog-post');
-                
-                const observer = new IntersectionObserver((entries) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            setTimeout(() => {
-                                entry.target.classList.add('visible');
-                            }, 100);
-                        }
-                    });
-                }, { threshold: 0.1 });
-
-                blogPosts.forEach(post => {
-                    if (!post.classList.contains('visible')) {
-                        observer.observe(post);
-                    }
+                    }, (append ? index : (photos.length + index)) * 100);
                 });
             }
 
-            // Login functionality
-            const adminLoginBtn = document.getElementById('adminLoginBtn');
-            const loginContainer = document.getElementById('loginContainer');
-            const closeLogin = document.querySelector('.close-login');
-            const loginForm = document.getElementById('loginForm');
-            
-            adminLoginBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                loginContainer.classList.add('active');
+            // ===== MODAL =====
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImg');
+            const closeModalBtn = document.querySelector('.close-modal');
+
+            function openModal(src, alt) {
+                modal.style.display = 'block';
+                modalImg.src = src;
+                modalImg.alt = alt || '';
+                requestAnimationFrame(() => modal.classList.add('active'));
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModalFn() {
+                modal.classList.remove('active');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }, 400);
+            }
+
+            closeModalBtn.addEventListener('click', closeModalFn);
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closeModalFn();
             });
-            
-            closeLogin.addEventListener('click', function() {
-                loginContainer.classList.remove('active');
-            });
-            
-            loginForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
-                
-                const username = this.querySelector('input[type="text"]').value;
-                const password = this.querySelector('input[type="password"]').value;
 
-                try {
-                    const response = await fetch(`${API_BASE}/auth/login`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ username, password })
-                    });
-
-                    const data = await response.json();
-
-                    if (response.ok && data.token) {
-                        localStorage.setItem('adminToken', data.token);
-                        window.location.href = '/admin';
-                    } else {
-                        alert('Login failed: ' + (data.message || 'Invalid credentials'));
-                    }
-                } catch (error) {
-                    alert('Login error: ' + error.message);
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.classList.contains('active')) {
+                    closeModalFn();
                 }
             });
-
-            // Initial animation for no posts message
-            const noPosts = document.getElementById('noPosts');
-            if (noPosts.classList.contains('visible')) {
-                setTimeout(() => {
-                    noPosts.classList.add('visible');
-                }, 500);
-            }
         });
     </script>
 </body>
